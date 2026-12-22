@@ -23,7 +23,7 @@ import { capitalize } from "../../utils/common";
 const SQ_METERS_PER_HECTARE = 10000;
 
 /** A single rendered crop marker. */
-interface CropLayer {
+export interface CropLayer {
   coords: LatLng;
   name: string;
   color: string;
@@ -32,7 +32,7 @@ interface CropLayer {
 }
 
 /** A single rendered row: two endpoints (lat/lng) and a display colour. */
-interface RowLayer {
+export interface RowLayer {
   coords: [LatLng, LatLng];
   color: string;
   patternRowPos: number;
@@ -154,7 +154,7 @@ function computeCroppingSummary(
  * lat/lng for Leaflet.
  */
 
-function computeCroppingLayers(
+export function computeCroppingLayers(
   fieldCoords: LatLng[],
   patternRows: PatternRow[],
   rowsAngleDeg: number = 0,

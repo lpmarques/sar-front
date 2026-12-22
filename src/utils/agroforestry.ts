@@ -14,7 +14,6 @@ along with this program. If not, see <https://www.gnu.org/licenses>.
 import { Position } from "geojson";
 import { latLng, LatLng } from "leaflet";
 
-// export type Position = [number, number]; // [x, y] in metres
 export type BBox = { minX: number; minY: number; maxX: number; maxY: number };
 
 export const DEG2RAD = Math.PI / 180;

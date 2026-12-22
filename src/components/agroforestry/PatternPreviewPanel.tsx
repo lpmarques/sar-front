@@ -61,8 +61,10 @@ const SPACING_REP_COLOR = "var(--mantine-color-gray-6)";
  * Formats a metre distance for axis labels, falling back to centimetres when
  * the value is sub-metre (so 0.5m reads "50 cm").
  */
-function formatLengthM(m: number): string {
-  const roundIfFloat = (n: number) => Number.isInteger(n) ? n : n.toFixed(2);
+export function formatLengthM(m: number): string {
+  const roundIfFloat = (n: number) => Number.isInteger(n)
+    ? String(n)
+    : n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   if (Math.abs(m) < 1) {
     const cm = Math.round(m * 100);
@@ -119,7 +121,7 @@ interface RenderedCrop {
   isRep: boolean;
 }
 
-interface RenderedRow {
+export interface RenderedRow {
   rowIndex: number;
   rowXM: number;
   rowStartYM: number;
@@ -138,6 +140,9 @@ interface RenderedRow {
 export function renderRows(
   pattern: CroppingPatternReadData
 ): { rows: RenderedRow[]; totalXM: number; totalYM: number } {
+  if (pattern.rows.length === 0)
+    return { rows: [], totalXM: 0, totalYM: 0 };
+
   const { rowLayouts, longestRowLengthM, totalXM, totalYM } = buildPreviewGeometry(pattern);
 
   const rows: RenderedRow[] = rowLayouts.map(({ row, rowXM, rowLengthM }, i) => {
@@ -199,34 +204,30 @@ export function renderRows(
   return { rows, totalXM, totalYM };
 }
 
-function spacingLabelIcon(label: string, anchor: [number, number], isRep?: boolean) {
-  return L.divIcon({
-    className: isRep ?
-      "pattern-preview-label pattern-preview-label--spacing--rep" :
-      "pattern-preview-label pattern-preview-label--spacing",
-    html: `<div class="pattern-preview-label__inner">${label}</div>`,
-    iconAnchor: anchor,
-  });
-}
-
 /**
  * Computes start and end edges for a spacing arrow that A) is proportional to spacing length,
  * B) is limited by min and max values and C) prevents a negative distance between arrow heads
  * when spacing length is too small
+ *
+ * `pixelsToMeters` converts the fixed pixel sizes used by the layout into metres
+ * for the projection in use — the Leaflet preview uses the map's current zoom,
+ * the PDF drawing uses its fixed pixels-per-metre factor.
  */
-function spacingArrowEdges({
-  spacingStartM,
-  spacingEndM,
-  minPaddingM,
-  maxPaddingM,
-}: {
-  spacingStartM: number,
-  spacingEndM: number,
-  minPaddingM?: number,
-  maxPaddingM?: number,
-}) {
-  const { pixelsToMeters } = useMapPixelConverter();
-
+export function spacingArrowEdges(
+  {
+    spacingStartM,
+    spacingEndM,
+    minPaddingM,
+    maxPaddingM,
+    pixelsToMeters
+  }: {
+    spacingStartM: number,
+    spacingEndM: number,
+    minPaddingM?: number,
+    maxPaddingM?: number,
+    pixelsToMeters: (pixels: number) => number,
+  },
+): [number, number] {
   const spacingLengthM = spacingEndM - spacingStartM;
   const arrowPaddingM = Math.min(
     Math.max(
@@ -235,11 +236,21 @@ function spacingArrowEdges({
     ),
     maxPaddingM ?? pixelsToMeters(CROP_RADIUS_PX + SPACING_PADDING_PX)
   );
-    
+
   const arrowStartM = Math.min(spacingStartM + arrowPaddingM, spacingEndM);
   const arrowEndM = Math.max(spacingEndM - arrowPaddingM, spacingStartM);
 
   return [arrowStartM, arrowEndM];
+}
+
+function spacingLabelIcon(label: string, anchor: [number, number], isRep?: boolean) {
+  return L.divIcon({
+    className: isRep ?
+      "pattern-preview-label pattern-preview-label--spacing--rep" :
+      "pattern-preview-label pattern-preview-label--spacing",
+    html: `<div class="pattern-preview-label__inner">${label}</div>`,
+    iconAnchor: anchor,
+  });
 }
 
 export interface CropPosition {
@@ -841,6 +852,7 @@ function CropSpacing({
   const [arrowStartYM, arrowEndYM] = spacingArrowEdges({
     spacingStartM: startYM,
     spacingEndM: endYM,
+    pixelsToMeters,
   });
 
   const labelGapM = pixelsToMeters(SPACING_LABEL_GAP_PX);
@@ -971,6 +983,7 @@ function RowSpacing({
   const [arrowStartXM, arrowEndXM] = spacingArrowEdges({
     spacingStartM: startXM,
     spacingEndM: endXM,
+    pixelsToMeters
   });
 
   const labelGapM = pixelsToMeters(SPACING_LABEL_GAP_PX);
@@ -1102,6 +1115,7 @@ function RowOffset({
     spacingStartM: startYM,
     spacingEndM: endYM,
     minPaddingM: cropRadiusM,
+    pixelsToMeters
   });
   const midYM = (startYM + endYM) / 2;
 

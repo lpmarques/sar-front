@@ -31,6 +31,7 @@ import FarmMap from './FarmMap';
 import FarmNew from './FarmNew';
 import FieldFeatureGroup from './FieldFeatureGroup';
 import FieldMenu from './FieldMenu';
+import FieldReport from './FieldReport';
 import FieldsMap from './FieldsMap';
 import LayerVisibility from './LayerVisibility';
 import LeafletStyleButtonControl from './LeafletStyleButtonControl';
@@ -70,6 +71,7 @@ export {
   FarmNew,
   FieldFeatureGroup,
   FieldMenu,
+  FieldReport,
   FieldsMap,
   LayerVisibility,
   LeafletStyleButtonControl,

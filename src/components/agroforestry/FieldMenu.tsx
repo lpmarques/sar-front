@@ -26,6 +26,7 @@ import DeleteButton from "../common/DeleteButton";
 import FieldView from "../common/FieldView";
 import { showError, showSuccess } from "../common/notifications";
 import { CropLegend, CroppingPatternsModal } from ".";
+import FieldReport from "./FieldReport";
 
 interface FieldMenuProps {
   inputsDisabled?: boolean;
@@ -232,7 +233,16 @@ export default function FieldMenu({
             isCroppingComputing || field!.cropping.summary === undefined ? (
               <Center><Loader /></Center>
             ) : (
-              <CroppingSummaryDetails summary={field!.cropping.summary} />
+              <>
+                <CroppingSummaryDetails summary={field!.cropping.summary} />
+                {initialField && (
+                  <FieldReport
+                    field={field!}
+                    hasUnsavedChanges={isFieldChanged}
+                    disabled={inputsDisabled}
+                  />
+                )}
+              </>
             )
           ) : undefined}
         </Stack>
@@ -317,7 +327,7 @@ function CroppingControls({ fieldForm, disabled, onChange }: CroppingControlsPro
   const rowsOffsetInputLabel =
     <Group justify="space-between" w={offsetInputWidth}>
       Das linhas
-      <Tooltip label="Move as linhas perpendicularmente">
+      <Tooltip label="Move as linhas transversalmente">
         <IconInfoCircle size={18} />
       </Tooltip>
     </Group>;
